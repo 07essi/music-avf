@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sanchit Music - Search & Play</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    /* Animated Background with GIF Effect */
+    .background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      background: linear-gradient(45deg, #ff0844, #ffb199, #6a00ff, #00ffff, #ff0844);
+      background-size: 400% 400%;
+      animation: gradientShift 8s ease infinite;
+    }
+    
+    .bg-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(255, 100, 200, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(100, 200, 255, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 50% 30%, rgba(150, 100, 255, 0.2) 0%, transparent 50%);
+      animation: float 15s ease-in-out infinite;
+    }
+    
+    /* Floating Particles Animation */
+    .particles {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+    }
+    
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      animation: float-particle 20s infinite linear;
+    }
+    
+    @keyframes float-particle {
+      0% {
+        transform: translateY(0) translateX(0) scale(1);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100vh) translateX(100px) scale(0);
+        opacity: 0;
+      }
+    }
+    
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-30px); }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+    
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(255, 255, 255, 0.8); }
+    }
+    
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Container */
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      padding: 20px;
+      position: relative;
+      z-index: 10;
+    }
+    
+    /* Logo */
+    .logo {
+      font-size: 80px;
+      margin-bottom: 20px;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    
+    /* Title */
+    .title {
+      font-size: 4rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 
+        0 0 20px rgba(255, 255, 255, 0.5),
+        0 0 40px rgba(255, 100, 200, 0.5);
+      margin-bottom: 10px;
+      animation: slideDown 0.8s ease;
+      letter-spacing: 2px;
+    }
+    
+    .subtitle {
+      font-size: 1.3rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 40px;
+      font-weight: 300;
+      animation: slideDown 0.8s ease 0.2s both;
+    }
+    
+    /* Search Box */
+    .search-container {
+      max-width: 600px;
+      width: 100%;
+      margin-bottom: 30px;
+      animation: slideDown 0.8s ease 0.4s both;
+    }
+    
+    .search-box {
+      display: flex;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(20px);
+      border-radius: 60px;
+      padding: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    
+    .search-box:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.5);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    }
+    
+    .search-box:focus-within {
+      transform: scale(1.02);
+      background: rgba(255, 255, 255, 0.25);
+    }
+    
+    .search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 18px;
+      padding: 12px 20px;
+      outline: none;
+      font-weight: 500;
+    }
+    
+    .search-box input::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+    
+    .search-button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      padding: 14px 32px;
+      border-radius: 50px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      letter-spacing: 1px;
+    }
+    
+    .search-button:hover {
+      transform: scale(1.08);
+      box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+    }
+    
+    .search-button:active {
+      transform: scale(0.95);
+    }
+    
+    /* Results Section */
+    .results {
+      max-width: 800px;
+      width: 100%;
+      max-height: 60vh;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      padding: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      animation: slideDown 0.8s ease 0.6s both;
+      display: none;
+    }
+    
+    .results.active {
+      display: block;
+    }
+    
+    .results-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: #fff;
+    }
+    
+    .songs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .song-item {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      padding: 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .song-item:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateX(10px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .song-cover {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 8px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    
+    .song-info {
+      flex: 1;
+    }
+    
+    .song-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+    
+    .song-artist {
+      font-size: 13px;
+      opacity: 0.8;
+      font-weight: 400;
+    }
+    
+    .play-icon {
+      font-size: 20px;
+      opacity: 0.6;
+      transition: all 0.2s;
+    }
+    
+    .song-item:hover .play-icon {
+      opacity: 1;
+      transform: scale(1.2);
+      animation: pulse 0.6s ease infinite;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 16px;
+    }
+    
+    .no-results {
+      text-align: center;
+      padding: 30px;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 16px;
+    }
+    
+    /* Footer */
+    .footer {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 13px;
+      z-index: 5;
+    }
+    
+    .footer strong {
+      color: #fff;
+      font-weight: 700;
+    }
+    
+    /* Scrollbar */
+    .results::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    .results::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    
+    .results::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 4px;
+    }
+    
+    .results::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+    
+    @media (max-width: 768px) {
+      .title {
+        font-size: 2.5rem;
+      }
+      .subtitle {
+        font-size: 1rem;
+      }
+      .search-box {
+        flex-direction: column;
+      }
+      .search-button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated Background -->
+  <div class="background"></div>
+  <div class="bg-overlay"></div>
+  <div class="particles" id="particles"></div>
+  
+  <!-- Main Container -->
+  <div class="container">
+    <!-- Logo -->
+    <div class="logo">🎵</div>
+    
+    <!-- Title -->
+    <h1 class="title">Sanchit Music</h1>
+    <p class="subtitle">Search & Play Your Favorite Songs</p>
+    
+    <!-- Search Box -->
+    <div class="search-container">
+      <div class="search-box">
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Search songs, artists..." 
+          onkeypress="if(event.key==='Enter') search()"
+        >
+        <button class="search-button" onclick="search()">🔍 Search</button>
+      </div>
+    </div>
+    
+    <!-- Results -->
+    <div class="results" id="results">
+      <div class="results-title">Search Results</div>
+      <div class="songs-list" id="songsList"></div>
+    </div>
+  </div>
+  
+  <!-- Footer -->
+  <div class="footer">
+    ✨ Made by <strong>SANCHIT KUMAR</strong> | Sanchit Music Player
+  </div>
+  
+  <!-- Audio elements for sound effects -->
+  <audio id="clickSound" preload="auto">
+    <source src="data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==" type="audio/wav">
+  </audio>
+  
+  <audio id="successSound" preload="auto">
+    <source src="data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==" type="audio/wav">
+  </audio>
+
+  <script>
+    const API = '/api';
+    let songs = [];
+    
+    // Create floating particles
+    function createParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 20; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
+        particle.style.animationDelay = Math.random() * 5 + 's';
+        container.appendChild(particle);
+      }
+    }
+    
+    // Play sound effect
+    function playSound(soundId) {
+      try {
+        const sound = document.getElementById(soundId);
+        if (sound) {
+          sound.currentTime = 0;
+          sound.play().catch(() => {});
+        }
+      } catch (e) {
+        console.log('Sound effect skipped');
+      }
+    }
+    
+    // Search function
+    async function search() {
+      const query = document.getElementById('searchInput').value.trim();
+      if (!query) return;
+      
+      playSound('clickSound');
+      
+      const resultsDiv = document.getElementById('results');
+      const songsList = document.getElementById('songsList');
+      
+      resultsDiv.classList.add('active');
+      songsList.innerHTML = '<div class="loading">🔍 Searching...</div>';
+      
+      try {
+        const res = await fetch(`${API}/search?q=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        songs = data.songs || [];
+        
+        if (songs.length === 0) {
+          songsList.innerHTML = '<div class="no-results">😔 No songs found. Try another search!</div>';
+          return;
+        }
+        
+        playSound('successSound');
+        displayResults(songs);
+      } catch (e) {
+        songsList.innerHTML = '<div class="no-results">❌ Search failed. Please try again!</div>';
+        console.error(e);
+      }
+    }
+    
+    // Display search results
+    function displayResults(results) {
+      const songsList = document.getElementById('songsList');
+      
+      songsList.innerHTML = results.map((song, idx) => `
+        <div class="song-item" onclick="playSong(${idx})">
+          <div class="song-cover">🎵</div>
+          <div class="song-info">
+            <div class="song-title">${song.title}</div>
+            <div class="song-artist">${song.artist}</div>
+          </div>
+          <div class="play-icon">▶️</div>
+        </div>
+      `).join('');
+    }
+    
+    // Play song
+    function playSong(index) {
+      if (index < 0 || index >= songs.length) return;
+      
+      playSound('clickSound');
+      
+      const song = songs[index];
+      alert(`🎵 Now Playing: ${song.title}\nby ${song.artist}\n\n✨ Made by SANCHIT KUMAR`);
+    }
+    
+    // Initialize on load
+    window.addEventListener('load', () => {
+      createParticles();
+    });
+  </script>
+</body>
+</html>
